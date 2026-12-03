@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>价格计算器</title>
+<title>T1 报税价格计算器</title>
 <style>
   :root {
     --line: #d7dee8;
@@ -452,48 +452,45 @@
 const TAX_RATE = 0.13;
 
 const categories = {
-  "收入": [
-    { name: "T4", price: 100 },
-    { name: "T5", price: 25 },
-    { name: "T3", price: 25 },
-    { name: "T5008", price: 25 },
-    { name: "T4E/RC210/T4A(CPP)/T4A(OAS)", price: 25 },
-    { name: "T4A/T4RSP", price: 50 },
-    { name: "T5013", price: 50 },
-    { name: "T4PS", price: 50 },
-    { name: "S3", price: 50 },
-    { name: "Foreign Income", price: 50 },
-    { name: "Foreign Tax Paid", price: 50 },
+  "基础报税": [
+    { name: "T4", price: 50 },
+    { name: "T5/T3/T5008/T4E/T4OAS/T4P", price: 25 },
+    { name: "T4A/T4RSP/T4PS/T5013", price: 50 },
+    { name: "Tax Deduction & Credit (RRSP/FHSA/HBP/Union Dues/Support Payment/Childcare/Carrying Charge/Donation/Student Loan/Renovation Credit)", price: 25, unit: "/Item" },
+    { name: "Medical/Moving (Simplified)/T2202/ONBEN", price: 50 },
+    { name: "Moving (Detailed)", price: 100 }
+  ],
+  "房屋出租/自雇生意": [
+    { name: "T776", price: 100 },
+    { name: "S3/S3P", price: 100 },
+    { name: "T2125/T2200", price: 150 },
+    { name: "HST Return", price: 100 }
+  ],
+  "海外收入": [
+    { name: "Foreign income", price: 100 },
+    { name: "Foreign Tax Paid", price: 100 },
+    { name: "T2091", price: 100 },
+    { name: "Foreign Tax Credit", price: 100 }
+  ],
+  "海外资产": [
     { name: "T1135", price: 100 },
     { name: "T1134", price: 250 }
   ],
-  "出租房": [
-    { name: "T776", price: 100 },
-    { name: "S3/S3P/T2091", price: 50 }
+  "增值服务": [
+    { name: "Monthly Owing Balance Reminder", price: 120 },
+    { name: "Monthly Review Letter Reminder", price: 120 },
+    { name: "Quarterly Instalment Reminder", price: 120 },
+    { name: "Annually RRSP/TFSA Reminder", price: 120 },
+    { name: "Download NOAs", price: 10, unit: "/time" },
+    { name: "Manage and Deposit cheque for clients", price: 50, unit: "/time" },
+    { name: "Mails hosting", price: 10, unit: "/month" },
+    { name: "Tax Payment for clients", price: 10, unit: "/time" },
+    { name: "Call CRA on behalf clients", price: 50, unit: "/call" },
+    { name: "Consulting (Wechat)", price: 50, unit: "/15mins" }
   ],
-  "自雇": [
-    { name: "T2125", price: 150 },
-    { name: "T2200", price: 150 },
-    { name: "HST", price: 100 }
-  ],
-  "抵扣": [
-    { name: "RRSP", price: 25 },
-    { name: "RRSP(HBP)", price: 25 },
-    { name: "Home Buyer Amount(First Home buyer)", price: 25 },
-    { name: "Professional or Union Dues/Support payment", price: 25 },
-    { name: "Child Care Expenses", price: 25 },
-    { name: "Carrying Charges and Interest Expenses", price: 25 },
-    { name: "FHSA", price: 25 },
-    { name: "Medical Expenses", price: 50 },
-    { name: "Donation/Digital Subscription", price: 25 },
-    { name: "Moving Expenses(Simplified)", price: 50 },
-    { name: "Moving Expenses(Detailed)", price: 100 },
-    { name: "Student loan/Tuition fee transfer interest", price: 25 },
-    { name: "Renovation Credit", price: 25 },
-    { name: "Multigenerational home renovation tax credit", price: 25 },
-    { name: "T2202", price: 50 },
-    { name: "T4A", price: 50 },
-    { name: "ONBEN", price: 50 }
+  "税局信件回复/税局稽查应对": [
+    { name: "CRA Review Letter Reply (exclude translation and notify service)", price: 100, unit: "+/year/person" },
+    { name: "CRA Audit Reply", price: 600, unit: "+/year/person" }
   ]
 };
 
@@ -563,7 +560,7 @@ function renderQtyControl(category, item) {
   minus.type = "button";
   minus.textContent = "-";
   minus.disabled = qty === 0;
-  minus.setAttribute("aria-label", item.name + " 减少一张");
+  minus.setAttribute("aria-label", item.name + " 减少");
   minus.onclick = () => setQty(category, item, qty - 1);
 
   const value = document.createElement("span");
@@ -572,7 +569,7 @@ function renderQtyControl(category, item) {
   const plus = document.createElement("button");
   plus.type = "button";
   plus.textContent = "+";
-  plus.setAttribute("aria-label", item.name + " 增加一张");
+  plus.setAttribute("aria-label", item.name + " 增加");
   plus.onclick = () => setQty(category, item, qty + 1);
 
   wrap.appendChild(minus);
@@ -677,7 +674,7 @@ function renderDesktop() {
     section.appendChild(title);
 
     const table = document.createElement("table");
-    table.innerHTML = "<thead><tr><th>项目</th><th class=\"price-col\">单价</th><th class=\"qty-col\">张数</th><th class=\"subtotal-col\">小计</th></tr></thead>";
+    table.innerHTML = "<thead><tr><th>项目</th><th class=\"price-col\">单价</th><th class=\"qty-col\">数量</th><th class=\"subtotal-col\">小计</th></tr></thead>";
     const tbody = document.createElement("tbody");
 
     items.forEach(item => {
@@ -689,7 +686,7 @@ function renderDesktop() {
 
       const price = document.createElement("td");
       price.className = "price-col";
-      price.textContent = money(item.price);
+      price.textContent = money(item.price) + (item.unit || "");
 
       const qtyCell = document.createElement("td");
       qtyCell.className = "qty-col";
@@ -766,7 +763,7 @@ function renderMobile() {
 
       const price = document.createElement("div");
       price.className = "item-price";
-      price.textContent = money(item.price);
+      price.textContent = money(item.price) + (item.unit || "");
 
       info.appendChild(name);
       info.appendChild(price);
@@ -791,7 +788,7 @@ function renderSummary(app) {
 
   const main = document.createElement("div");
   main.className = "summary-main";
-  main.innerHTML = `<span class="summary-total">总金额 ${money(totals.total)}</span><span class="summary-tax">已含 13% 税，税前 ${money(totals.subtotal)}，税 ${money(totals.tax)}，共 ${totals.count} 张</span>`;
+  main.innerHTML = `<span class="summary-total">总金额 ${money(totals.total)}</span><span class="summary-tax">已含 13% 税，税前 ${money(totals.subtotal)}，税 ${money(totals.tax)}，共 ${totals.count} 项</span>`;
 
   const clearBtn = document.createElement("button");
   clearBtn.className = "action-btn secondary";

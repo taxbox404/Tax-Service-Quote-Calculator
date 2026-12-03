@@ -143,6 +143,21 @@
     font-weight: 700;
   }
 
+  .group-row td {
+    padding: 8px 16px;
+    background: var(--soft);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .mobile-group-header {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--soft);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
   table {
     width: 100%;
     border-collapse: collapse;
@@ -452,30 +467,54 @@
 const TAX_RATE = 0.13;
 
 const categories = {
-  "基础报税": [
+  "收入": [
     { name: "T4", price: 50 },
     { name: "T5/T3/T5008/T4E/T4OAS/T4P", price: 25 },
     { name: "T4A/T4RSP/T4PS/T5013", price: 50 },
-    { name: "Tax Deduction & Credit (RRSP/FHSA/HBP/Union Dues/Support Payment/Childcare/Carrying Charge/Donation/Student Loan/Renovation Credit)", price: 25, unit: "/Item" },
-    { name: "Medical/Moving (Simplified)/T2202/ONBEN", price: 50 },
-    { name: "Moving (Detailed)", price: 100 }
-  ],
-  "房屋出租/自雇生意": [
-    { name: "T776", price: 100 },
-    { name: "S3/S3P", price: 100 },
-    { name: "T2125/T2200", price: 150 },
-    { name: "HST Return", price: 100 }
-  ],
-  "海外收入": [
     { name: "Foreign income", price: 100 },
     { name: "Foreign Tax Paid", price: 100 },
     { name: "T2091", price: 100 },
     { name: "Foreign Tax Credit", price: 100 }
   ],
+  "出租房/卖房": [
+    { name: "T776", price: 100 },
+    { name: "S3/S3P", price: 100 }
+  ],
+  "自雇": [
+    { name: "T2125", price: 150 },
+    { name: "HST Return", price: 100 }
+  ],
+  "抵扣": [
+    { name: "RRSP", price: 25, group: "退休储蓄" },
+    { name: "FHSA", price: 25, group: "退休储蓄" },
+    { name: "HBP", price: 25, group: "退休储蓄" },
+    { name: "Childcare", price: 25, group: "家庭" },
+    { name: "Support Payment", price: 25, group: "家庭" },
+    { name: "Union Dues", price: 25, group: "工作" },
+    { name: "Carrying Charge", price: 25, group: "工作" },
+    { name: "T2200", price: 150, group: "工作" },
+    { name: "Donation", price: 25, group: "其他" },
+    { name: "Student Loan", price: 25, group: "其他" },
+    { name: "Renovation Credit", price: 25, group: "其他" },
+    { name: "Medical", price: 50, group: "医疗/搬家/学费" },
+    { name: "Moving (Simplified)", price: 50, group: "医疗/搬家/学费" },
+    { name: "T2202", price: 50, group: "医疗/搬家/学费" },
+    { name: "Moving (Detailed)", price: 100, group: "医疗/搬家/学费" }
+  ],
+  "福利": [
+    { name: "ONBEN", price: 50 }
+  ],
   "海外资产": [
     { name: "T1135", price: 100 },
     { name: "T1134", price: 250 }
   ],
+  "税局信件/稽查": [
+    { name: "CRA Review Letter Reply (exclude translation and notify service)", price: 100, unit: "+/year/person" },
+    { name: "CRA Audit Reply", price: 600, unit: "+/year/person" }
+  ]
+};
+
+/* 增值服务（暂不上线）:
   "增值服务": [
     { name: "Monthly Owing Balance Reminder", price: 120 },
     { name: "Monthly Review Letter Reminder", price: 120 },
@@ -487,12 +526,8 @@ const categories = {
     { name: "Tax Payment for clients", price: 10, unit: "/time" },
     { name: "Call CRA on behalf clients", price: 50, unit: "/call" },
     { name: "Consulting (Wechat)", price: 50, unit: "/15mins" }
-  ],
-  "税局信件回复/税局稽查应对": [
-    { name: "CRA Review Letter Reply (exclude translation and notify service)", price: 100, unit: "+/year/person" },
-    { name: "CRA Audit Reply", price: 600, unit: "+/year/person" }
   ]
-};
+*/
 
 const categoryNames = Object.keys(categories);
 let quantities = {};
@@ -677,7 +712,20 @@ function renderDesktop() {
     table.innerHTML = "<thead><tr><th>项目</th><th class=\"price-col\">单价</th><th class=\"qty-col\">数量</th><th class=\"subtotal-col\">小计</th></tr></thead>";
     const tbody = document.createElement("tbody");
 
+    let lastGroup = null;
     items.forEach(item => {
+      const group = item.group || "";
+      if (group && group !== lastGroup) {
+        const groupRow = document.createElement("tr");
+        groupRow.className = "group-row";
+        const groupCell = document.createElement("td");
+        groupCell.colSpan = 4;
+        groupCell.textContent = group;
+        groupRow.appendChild(groupCell);
+        tbody.appendChild(groupRow);
+      }
+      lastGroup = group;
+
       const qty = getQty(category, item);
       const tr = document.createElement("tr");
 
@@ -752,7 +800,17 @@ function renderMobile() {
     empty.textContent = "没有找到匹配的项目";
     itemsWrap.appendChild(empty);
   } else {
+    let lastGroup = null;
     items.forEach(item => {
+      const group = item.group || "";
+      if (group && group !== lastGroup) {
+        const header = document.createElement("div");
+        header.className = "mobile-group-header";
+        header.textContent = group;
+        itemsWrap.appendChild(header);
+      }
+      lastGroup = group;
+
       const row = document.createElement("div");
       row.className = "mobile-item";
 

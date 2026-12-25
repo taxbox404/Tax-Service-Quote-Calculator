@@ -617,14 +617,16 @@ const modules = {
   },
   "公司": {
     "注册公司": [
-      { name: "注册联邦公司（含政府收费）", price: 600 },
-      { name: "注册安省公司（含政府收费）", price: 700 },
+      { name: "注册联邦公司（含政府收费）", price: 800 },
+      { name: "注册安省公司（含政府收费）", price: 850 },
       { name: "注册 HST Account", price: 50 },
       { name: "注册 Payroll Account", price: 50 }
     ],
     "公司报税": [
-      { name: "No Activity 无活动（无收入无费用）", price: 200 },
-      { name: "Income & expense 有收入 & 支出", price: 600, unit: "起" }
+      { name: "Inactive 无活动（无收入无费用）", price: 300 },
+      { name: "Income & expense 有收入 & 支出", price: 800, unit: "起" },
+      { name: "有被动收入加收", price: 200 },
+      { name: "Bookkeeping 记账服务（按交易量计，月交易低于100条）", price: 100, unit: "起" }
     ],
     "注销公司": [
       { name: "Dissolution 关闭公司（含政府收费）", price: 300 },
@@ -644,7 +646,6 @@ const modules = {
       { name: "HST Monthly 月报", price: 100, unit: "/次" }
     ],
     "其他业务": [
-      { name: "Bookkeeping 记账服务", price: 100, unit: "起" },
       { name: "Annual Return 公司年检", price: 50 },
       { name: "Change address 更换地址", price: 50 },
       { name: "Change director 更换董事", price: 50 }

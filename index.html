@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Tax Box 价目表</title>
+<title>Galasea 价目表</title>
 <style>
   :root {
     --line: #d7dee8;
@@ -38,6 +38,15 @@
 
   #app {
     min-height: 100vh;
+  }
+
+  .watermark {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Ctext x='150' y='100' font-family='Arial, sans-serif' font-size='30' font-weight='700' letter-spacing='2' fill='%231b2430' fill-opacity='0.07' text-anchor='middle' dominant-baseline='middle' transform='rotate(-30 150 100)'%3EGalasea%3C/text%3E%3C/svg%3E");
+    background-repeat: repeat;
   }
 
   .app-shell {
@@ -551,6 +560,7 @@
 </head>
 <body>
 <div id="app"></div>
+<div class="watermark" aria-hidden="true"></div>
 
 <script>
 const TAX_RATE = 0.13;
@@ -792,7 +802,7 @@ function renderHeader() {
 
   const title = document.createElement("h1");
   title.className = "page-title";
-  title.textContent = "Tax Box 价目表";
+  title.textContent = "Galasea 价目表";
 
   const subtitle = document.createElement("p");
   subtitle.className = "page-subtitle";

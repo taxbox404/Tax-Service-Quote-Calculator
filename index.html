@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>T1 报税价格计算器</title>
+<title>Tax Box 价目表</title>
 <style>
   :root {
     --line: #d7dee8;
@@ -46,9 +46,63 @@
     padding: 18px 18px 112px;
   }
 
+  .page-header {
+    margin-bottom: 14px;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .page-subtitle {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .module-bar {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+    margin-bottom: 14px;
+  }
+
+  .module-btn {
+    flex: 1;
+    min-height: 54px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--muted);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .module-btn.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    box-shadow: var(--shadow);
+  }
+
+  .clear-btn {
+    min-height: 54px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 18px;
+    background: #fff;
+    color: var(--danger);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
   .top-bar {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto;
     gap: 10px;
     align-items: center;
     margin-bottom: 16px;
@@ -293,6 +347,16 @@
     padding: 12px 16px 18px;
   }
 
+  .receipt-module {
+    padding: 14px 0 4px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .receipt-module:first-child {
+    padding-top: 4px;
+  }
+
   .receipt-row {
     display: grid;
     grid-template-columns: 1fr auto auto;
@@ -320,6 +384,35 @@
       padding: 0 0 96px;
     }
 
+    .page-header {
+      padding: 14px 12px 0;
+      margin-bottom: 10px;
+    }
+
+    .page-title {
+      font-size: 24px;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+    }
+
+    .module-bar {
+      gap: 8px;
+      padding: 0 10px;
+      margin-bottom: 10px;
+    }
+
+    .module-btn {
+      min-height: 50px;
+      font-size: 17px;
+    }
+
+    .clear-btn {
+      min-height: 50px;
+      padding: 0 14px;
+    }
+
     .top-bar {
       grid-template-columns: 1fr auto;
       gap: 8px;
@@ -327,10 +420,6 @@
       margin: 0;
       border-bottom: 1px solid var(--line);
       background: #fff;
-    }
-
-    .top-bar .action-btn.secondary {
-      display: none;
     }
 
     .search-box {
@@ -351,7 +440,7 @@
     .mobile-layout {
       display: grid;
       grid-template-columns: 104px 1fr;
-      min-height: calc(100vh - 57px - 96px);
+      min-height: calc(100vh - 300px);
       background: #fff;
     }
 
@@ -466,52 +555,95 @@
 <script>
 const TAX_RATE = 0.13;
 
-const categories = {
-  "收入": [
-    { name: "T4", price: 50 },
-    { name: "T5/T3/T5008/T4E/T4OAS/T4P", price: 25 },
-    { name: "T4A/T4RSP/T4PS/T5013", price: 50 },
-    { name: "Foreign income", price: 100 },
-    { name: "Foreign Tax Paid", price: 100 },
-    { name: "T2091", price: 100 },
-    { name: "Foreign Tax Credit", price: 100 }
-  ],
-  "出租房/卖房": [
-    { name: "T776", price: 100 },
-    { name: "S3/S3P", price: 100 }
-  ],
-  "自雇": [
-    { name: "T2125", price: 150 },
-    { name: "HST Return", price: 100 }
-  ],
-  "抵扣": [
-    { name: "RRSP", price: 25, group: "退休储蓄" },
-    { name: "FHSA", price: 25, group: "退休储蓄" },
-    { name: "HBP", price: 25, group: "退休储蓄" },
-    { name: "Childcare", price: 25, group: "家庭" },
-    { name: "Support Payment", price: 25, group: "家庭" },
-    { name: "Union Dues", price: 25, group: "工作" },
-    { name: "Carrying Charge", price: 25, group: "工作" },
-    { name: "T2200", price: 150, group: "工作" },
-    { name: "Donation", price: 25, group: "其他" },
-    { name: "Student Loan", price: 25, group: "其他" },
-    { name: "Renovation Credit", price: 25, group: "其他" },
-    { name: "Medical", price: 50, group: "医疗/搬家/学费" },
-    { name: "Moving (Simplified)", price: 50, group: "医疗/搬家/学费" },
-    { name: "T2202", price: 50, group: "医疗/搬家/学费" },
-    { name: "Moving (Detailed)", price: 100, group: "医疗/搬家/学费" }
-  ],
-  "福利": [
-    { name: "ONBEN", price: 50 }
-  ],
-  "海外资产": [
-    { name: "T1135", price: 100 },
-    { name: "T1134", price: 250 }
-  ],
-  "税局信件/稽查": [
-    { name: "CRA Review Letter Reply (exclude translation and notify service)", price: 100, unit: "+/year/person" },
-    { name: "CRA Audit Reply", price: 600, unit: "+/year/person" }
-  ]
+const modules = {
+  "个人": {
+    "收入": [
+      { name: "T4", price: 50 },
+      { name: "T5/T3/T5008/T4E/T4OAS/T4P", price: 25 },
+      { name: "T4A/T4RSP/T4PS/T5013", price: 50 },
+      { name: "Foreign income", price: 100 },
+      { name: "Foreign Tax Paid", price: 100 },
+      { name: "T2091", price: 100 },
+      { name: "Foreign Tax Credit", price: 100 }
+    ],
+    "出租房/卖房": [
+      { name: "T776", price: 100 },
+      { name: "S3/S3P", price: 100 }
+    ],
+    "自雇": [
+      { name: "T2125", price: 150 },
+      { name: "HST Return", price: 100 }
+    ],
+    "抵扣": [
+      { name: "RRSP", price: 25, group: "退休储蓄" },
+      { name: "FHSA", price: 25, group: "退休储蓄" },
+      { name: "HBP", price: 25, group: "退休储蓄" },
+      { name: "Childcare", price: 25, group: "家庭" },
+      { name: "Support Payment", price: 25, group: "家庭" },
+      { name: "Union Dues", price: 25, group: "工作" },
+      { name: "Carrying Charge", price: 25, group: "工作" },
+      { name: "T2200", price: 150, group: "工作" },
+      { name: "Donation", price: 25, group: "其他" },
+      { name: "Student Loan", price: 25, group: "其他" },
+      { name: "Renovation Credit", price: 25, group: "其他" },
+      { name: "Medical", price: 50, group: "医疗/搬家/学费" },
+      { name: "Moving (Simplified)", price: 50, group: "医疗/搬家/学费" },
+      { name: "T2202", price: 50, group: "医疗/搬家/学费" },
+      { name: "Moving (Detailed)", price: 100, group: "医疗/搬家/学费" }
+    ],
+    "福利": [
+      { name: "ONBEN", price: 50 }
+    ],
+    "海外资产": [
+      { name: "T1135", price: 100 },
+      { name: "T1134", price: 250 }
+    ],
+    "税局信件/稽查": [
+      { name: "CRA Review Letter Reply (exclude translation and notify service)", price: 100, unit: "+/year/person" },
+      { name: "CRA Audit Reply", price: 600, unit: "+/year/person" }
+    ]
+  },
+  "公司": {
+    "注册公司": [
+      { name: "注册联邦公司（含政府收费）", price: 600 },
+      { name: "注册安省公司（含政府收费）", price: 700 },
+      { name: "注册 HST Account", price: 50 },
+      { name: "注册 Payroll Account", price: 50 }
+    ],
+    "公司报税": [
+      { name: "No Activity 无活动（无收入无费用）", price: 200 },
+      { name: "Income & expense 有收入 & 支出", price: 600, unit: "起" }
+    ],
+    "注销公司": [
+      { name: "Dissolution 关闭公司（含政府收费）", price: 300 },
+      { name: "Close CRA Account (RP/RT)", price: 50 },
+      { name: "Final Return", price: 200 },
+      { name: "代客联系税局 Call CRA on behalf clients", price: 50, unit: "/通" },
+      { name: "CRA Review Letter 回复", price: 200, unit: "起" },
+      { name: "CRA Audit 回复", price: 500, unit: "起" }
+    ],
+    "Payroll": [
+      { name: "Paystub 工资单", price: 10, unit: "/人/次" },
+      { name: "T4/T4A/T5 开具 T 表", price: 50, unit: "/人" }
+    ],
+    "HST": [
+      { name: "HST Annual 年报", price: 200 },
+      { name: "HST Quarterly 季报", price: 150, unit: "/次" },
+      { name: "HST Monthly 月报", price: 100, unit: "/次" }
+    ]
+  },
+  "其他": {
+    "新房 Rebate": [
+      { name: "新房 HST Rebate 申请（价格待定）", price: 0 }
+    ],
+    "其他业务": [
+      { name: "Bookkeeping 记账服务", price: 100, unit: "起" },
+      { name: "Annual Return 公司年检", price: 50 },
+      { name: "Change address 更换地址", price: 50 },
+      { name: "Change director 更换董事", price: 50 },
+      { name: "可咨询其他业务", price: 200 }
+    ]
+  }
 };
 
 /* 增值服务（暂不上线）:
@@ -529,26 +661,38 @@ const categories = {
   ]
 */
 
-const categoryNames = Object.keys(categories);
+const moduleNames = Object.keys(modules);
 let quantities = {};
 let searchTerm = "";
-let activeCategory = categoryNames[0];
+let activeModule = moduleNames[0];
+const activeCategoryByModule = {};
+moduleNames.forEach(moduleName => {
+  activeCategoryByModule[moduleName] = Object.keys(modules[moduleName])[0];
+});
 let isReceiptMode = false;
 
 function money(value) {
   return "$" + value.toFixed(2);
 }
 
-function getKey(category, item) {
-  return category + "::" + item.name;
+function categoryNamesOf(moduleName) {
+  return Object.keys(modules[moduleName] || {});
 }
 
-function getQty(category, item) {
-  return quantities[getKey(category, item)] || 0;
+function activeCategory() {
+  return activeCategoryByModule[activeModule];
 }
 
-function setQty(category, item, nextQty) {
-  const key = getKey(category, item);
+function getKey(moduleName, category, item) {
+  return moduleName + "::" + category + "::" + item.name;
+}
+
+function getQty(moduleName, category, item) {
+  return quantities[getKey(moduleName, category, item)] || 0;
+}
+
+function setQty(moduleName, category, item, nextQty) {
+  const key = getKey(moduleName, category, item);
   const qty = Math.max(0, Number(nextQty) || 0);
   if (qty === 0) {
     delete quantities[key];
@@ -561,33 +705,35 @@ function setQty(category, item, nextQty) {
 function calculateTotals() {
   let count = 0;
   let subtotal = 0;
-  for (const [category, items] of Object.entries(categories)) {
-    items.forEach(item => {
-      const qty = getQty(category, item);
-      count += qty;
-      subtotal += qty * item.price;
-    });
+  for (const [moduleName, categories] of Object.entries(modules)) {
+    for (const [category, items] of Object.entries(categories)) {
+      items.forEach(item => {
+        const qty = getQty(moduleName, category, item);
+        count += qty;
+        subtotal += qty * item.price;
+      });
+    }
   }
   const tax = subtotal * TAX_RATE;
   const total = subtotal + tax;
   return { count, subtotal, tax, total };
 }
 
-function getFilteredItems(category) {
+function getFilteredItems(moduleName, category) {
   const term = searchTerm.trim().toLowerCase();
-  const items = categories[category] || [];
+  const items = (modules[moduleName] || {})[category] || [];
   if (!term) return items;
   return items.filter(item => item.name.toLowerCase().includes(term));
 }
 
 function ensureVisibleCategory() {
-  if (getFilteredItems(activeCategory).length > 0) return;
-  const next = categoryNames.find(category => getFilteredItems(category).length > 0);
-  if (next) activeCategory = next;
+  if (getFilteredItems(activeModule, activeCategory()).length > 0) return;
+  const next = categoryNamesOf(activeModule).find(category => getFilteredItems(activeModule, category).length > 0);
+  if (next) activeCategoryByModule[activeModule] = next;
 }
 
-function renderQtyControl(category, item) {
-  const qty = getQty(category, item);
+function renderQtyControl(moduleName, category, item) {
+  const qty = getQty(moduleName, category, item);
   const wrap = document.createElement("div");
   wrap.className = "qty-control";
 
@@ -596,7 +742,7 @@ function renderQtyControl(category, item) {
   minus.textContent = "-";
   minus.disabled = qty === 0;
   minus.setAttribute("aria-label", item.name + " 减少");
-  minus.onclick = () => setQty(category, item, qty - 1);
+  minus.onclick = () => setQty(moduleName, category, item, qty - 1);
 
   const value = document.createElement("span");
   value.textContent = qty;
@@ -605,7 +751,7 @@ function renderQtyControl(category, item) {
   plus.type = "button";
   plus.textContent = "+";
   plus.setAttribute("aria-label", item.name + " 增加");
-  plus.onclick = () => setQty(category, item, qty + 1);
+  plus.onclick = () => setQty(moduleName, category, item, qty + 1);
 
   wrap.appendChild(minus);
   wrap.appendChild(value);
@@ -627,11 +773,59 @@ function render() {
   const shell = document.createElement("div");
   shell.className = "app-shell";
 
+  shell.appendChild(renderHeader());
+  shell.appendChild(renderModuleBar());
   shell.appendChild(renderTopBar());
   shell.appendChild(renderDesktop());
   shell.appendChild(renderMobile());
   app.appendChild(shell);
   renderSummary(app);
+}
+
+function renderHeader() {
+  const header = document.createElement("header");
+  header.className = "page-header";
+
+  const title = document.createElement("h1");
+  title.className = "page-title";
+  title.textContent = "Tax Box 价目表";
+
+  const subtitle = document.createElement("p");
+  subtitle.className = "page-subtitle";
+  subtitle.textContent = "选择服务项目加数量，自动计算总价（含 13% HST）";
+
+  header.appendChild(title);
+  header.appendChild(subtitle);
+  return header;
+}
+
+function renderModuleBar() {
+  const bar = document.createElement("div");
+  bar.className = "module-bar";
+
+  moduleNames.forEach(moduleName => {
+    const btn = document.createElement("button");
+    btn.className = "module-btn" + (moduleName === activeModule ? " active" : "");
+    btn.type = "button";
+    btn.textContent = moduleName;
+    btn.onclick = () => {
+      activeModule = moduleName;
+      render();
+    };
+    bar.appendChild(btn);
+  });
+
+  const clearBtn = document.createElement("button");
+  clearBtn.className = "clear-btn";
+  clearBtn.type = "button";
+  clearBtn.textContent = "清除";
+  clearBtn.onclick = () => {
+    quantities = {};
+    render();
+  };
+  bar.appendChild(clearBtn);
+
+  return bar;
 }
 
 function renderTopBar() {
@@ -648,15 +842,6 @@ function renderTopBar() {
     render();
   };
 
-  const clearBtn = document.createElement("button");
-  clearBtn.className = "action-btn secondary";
-  clearBtn.type = "button";
-  clearBtn.textContent = "清空数量";
-  clearBtn.onclick = () => {
-    quantities = {};
-    render();
-  };
-
   const receiptBtn = document.createElement("button");
   receiptBtn.className = "action-btn";
   receiptBtn.type = "button";
@@ -667,7 +852,6 @@ function renderTopBar() {
   };
 
   topBar.appendChild(searchInput);
-  topBar.appendChild(clearBtn);
   topBar.appendChild(receiptBtn);
   return topBar;
 }
@@ -678,13 +862,13 @@ function renderDesktop() {
 
   const nav = document.createElement("div");
   nav.className = "category-panel";
-  categoryNames.forEach(category => {
+  categoryNamesOf(activeModule).forEach(category => {
     const btn = document.createElement("button");
-    btn.className = "category-btn" + (category === activeCategory ? " active" : "");
+    btn.className = "category-btn" + (category === activeCategory() ? " active" : "");
     btn.type = "button";
     btn.textContent = category;
     btn.onclick = () => {
-      activeCategory = category;
+      activeCategoryByModule[activeModule] = category;
       render();
     };
     nav.appendChild(btn);
@@ -694,9 +878,9 @@ function renderDesktop() {
   list.className = "desktop-list";
 
   let hasItems = false;
-  const desktopCategories = searchTerm.trim() ? categoryNames : [activeCategory];
+  const desktopCategories = searchTerm.trim() ? categoryNamesOf(activeModule) : [activeCategory()];
   desktopCategories.forEach(category => {
-    const items = getFilteredItems(category);
+    const items = getFilteredItems(activeModule, category);
     if (items.length === 0) return;
     hasItems = true;
 
@@ -726,7 +910,7 @@ function renderDesktop() {
       }
       lastGroup = group;
 
-      const qty = getQty(category, item);
+      const qty = getQty(activeModule, category, item);
       const tr = document.createElement("tr");
 
       const name = document.createElement("td");
@@ -738,7 +922,7 @@ function renderDesktop() {
 
       const qtyCell = document.createElement("td");
       qtyCell.className = "qty-col";
-      qtyCell.appendChild(renderQtyControl(category, item));
+      qtyCell.appendChild(renderQtyControl(activeModule, category, item));
 
       const subtotal = document.createElement("td");
       subtotal.className = "subtotal-col";
@@ -775,16 +959,16 @@ function renderMobile() {
   const tabs = document.createElement("div");
   tabs.className = "mobile-tabs";
 
-  categoryNames.forEach(category => {
-    const items = getFilteredItems(category);
+  categoryNamesOf(activeModule).forEach(category => {
+    const items = getFilteredItems(activeModule, category);
     if (searchTerm.trim() && items.length === 0) return;
 
     const btn = document.createElement("button");
-    btn.className = "mobile-tab" + (category === activeCategory ? " active" : "");
+    btn.className = "mobile-tab" + (category === activeCategory() ? " active" : "");
     btn.type = "button";
     btn.textContent = category;
     btn.onclick = () => {
-      activeCategory = category;
+      activeCategoryByModule[activeModule] = category;
       render();
     };
     tabs.appendChild(btn);
@@ -792,7 +976,7 @@ function renderMobile() {
 
   const itemsWrap = document.createElement("div");
   itemsWrap.className = "mobile-items";
-  const items = getFilteredItems(activeCategory);
+  const items = getFilteredItems(activeModule, activeCategory());
 
   if (items.length === 0) {
     const empty = document.createElement("div");
@@ -826,7 +1010,7 @@ function renderMobile() {
       info.appendChild(name);
       info.appendChild(price);
       row.appendChild(info);
-      row.appendChild(renderQtyControl(activeCategory, item));
+      row.appendChild(renderQtyControl(activeModule, activeCategory(), item));
       itemsWrap.appendChild(row);
     });
   }
@@ -851,7 +1035,7 @@ function renderSummary(app) {
   const clearBtn = document.createElement("button");
   clearBtn.className = "action-btn secondary";
   clearBtn.type = "button";
-  clearBtn.textContent = "清空";
+  clearBtn.textContent = "清除";
   clearBtn.onclick = () => {
     quantities = {};
     render();
@@ -901,12 +1085,24 @@ function renderReceipt(app) {
   body.className = "receipt-body";
 
   let hasItems = false;
-  for (const [category, items] of Object.entries(categories)) {
-    items.forEach(item => {
-      const qty = getQty(category, item);
-      if (qty <= 0) return;
-      hasItems = true;
+  for (const [moduleName, categories] of Object.entries(modules)) {
+    const rows = [];
+    for (const [category, items] of Object.entries(categories)) {
+      items.forEach(item => {
+        const qty = getQty(moduleName, category, item);
+        if (qty <= 0) return;
+        rows.push({ category, item, qty });
+      });
+    }
+    if (rows.length === 0) continue;
+    hasItems = true;
 
+    const moduleHead = document.createElement("div");
+    moduleHead.className = "receipt-module";
+    moduleHead.textContent = moduleName;
+    body.appendChild(moduleHead);
+
+    rows.forEach(({ category, item, qty }) => {
       const row = document.createElement("div");
       row.className = "receipt-row";
       row.innerHTML = `<span>${category} - ${item.name}</span><strong>x ${qty}</strong><span>${money(qty * item.price)}</span>`;

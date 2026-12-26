@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Galasea 价目表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
     --navy: #103849;
@@ -28,7 +31,7 @@
     min-height: 100vh;
     background: var(--paper);
     color: var(--ink);
-    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif;
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -960,6 +963,11 @@ function ensureVisibleCategory() {
   if (next) activeCategoryByModule[activeModule] = next;
 }
 
+function mobileItemName(name) {
+  const width = [...name].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
+  return width > 10.5 ? name.replace("（", "<br>（") : name;
+}
+
 function renderQtyControl(moduleName, category, item) {
   const qty = getQty(moduleName, category, item);
   const wrap = document.createElement("div");
@@ -1289,7 +1297,7 @@ function renderMobile() {
       const info = document.createElement("div");
       const name = document.createElement("div");
       name.className = "item-name";
-      name.innerHTML = item.name.replace("（", "<br>（");
+      name.innerHTML = mobileItemName(item.name);
 
       const price = document.createElement("div");
       price.className = "item-price";

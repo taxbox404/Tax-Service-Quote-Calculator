@@ -222,7 +222,7 @@
 
   .content-grid {
     display: grid;
-    grid-template-columns: 216px 1fr;
+    grid-template-columns: 184px 1fr;
     gap: 16px;
     align-items: start;
   }
@@ -546,12 +546,18 @@
     line-height: 1.7;
   }
 
+  .example-body table {
+    table-layout: fixed;
+  }
+
   .example-body table td {
     padding-left: 0;
     padding-right: 0;
+    word-break: break-word;
   }
 
   .example-body td.price-col {
+    width: 96px;
     color: #a96f14;
   }
 
@@ -635,7 +641,7 @@
 
     .mobile-layout {
       display: grid;
-      grid-template-columns: 96px 1fr;
+      grid-template-columns: 88px 1fr;
       min-height: calc(100vh - 380px);
       background: #fff;
       border-top: 1px solid var(--line);
@@ -724,6 +730,10 @@
 
     .summary-inner .action-btn.secondary {
       display: none;
+    }
+
+    .example-body {
+      padding: 14px;
     }
 
     .receipt {
@@ -1099,17 +1109,18 @@ function renderExample() {
   const body = document.createElement("div");
   body.className = "example-body";
   body.innerHTML = `
-    <p class="example-desc">夫妻一方 T4 收入、一方自雇，有投资收益和托儿费（Childcare），其中一方有海外资产，孩子未成年，费用这样算：</p>
+    <p class="example-desc">以一家三口为例，孩子还没成年。夫妻两人里，一位在公司上班、拿 T4 工资单，名下还有两张银行存款利息的 T5；另一位是自雇（还没注册 HST），另外有股票买卖的 T5008。家里为孩子付了托儿费，其中一人还有海外资产需要申报。这一家的费用是这样构成的：</p>
     <table>
       <tbody>
-        <tr><td>T4 收入申报</td><td class="price-col subtotal-col">$50.00</td></tr>
-        <tr><td>自雇收入申报（T2125）</td><td class="price-col subtotal-col">$150.00</td></tr>
-        <tr><td>投资收益单据（T5/T3/T5008 等）</td><td class="price-col subtotal-col">$25.00</td></tr>
+        <tr><td>T4 雇员工资收入申报</td><td class="price-col subtotal-col">$50.00</td></tr>
+        <tr><td>T5 存款利息（两张）</td><td class="price-col subtotal-col">$50.00</td></tr>
+        <tr><td>自雇收入申报 T2125（暂无 HST）</td><td class="price-col subtotal-col">$150.00</td></tr>
+        <tr><td>T5008 股票收入申报</td><td class="price-col subtotal-col">$25.00</td></tr>
         <tr><td>Childcare 托儿费抵扣</td><td class="price-col subtotal-col">$25.00</td></tr>
         <tr><td>海外资产申报 T1135（超过10万加币）</td><td class="price-col subtotal-col">$100.00</td></tr>
-        <tr class="example-subtotal"><td>税前小计</td><td class="subtotal-col">$350.00</td></tr>
-        <tr><td>HST 13%</td><td class="subtotal-col">$45.50</td></tr>
-        <tr class="example-total"><td>合计</td><td class="subtotal-col">$395.50</td></tr>
+        <tr class="example-subtotal"><td>税前小计</td><td class="subtotal-col">$400.00</td></tr>
+        <tr><td>HST 13%</td><td class="subtotal-col">$52.00</td></tr>
+        <tr class="example-total"><td>合计</td><td class="subtotal-col">$452.00</td></tr>
       </tbody>
     </table>
     <p class="example-note">小孩未成年不单独收费，儿童福利金随父母报税自动核算。实际费用按各人单据和项目增减。</p>`;

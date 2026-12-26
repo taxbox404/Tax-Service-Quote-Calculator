@@ -965,7 +965,7 @@ function ensureVisibleCategory() {
 
 function mobileItemName(name) {
   const width = [...name].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
-  return width > 10.5 ? name.replace("（", "<br>（") : name;
+  return width > 11 ? name.replace("（", "<br>（") : name;
 }
 
 function renderQtyControl(moduleName, category, item) {

@@ -248,6 +248,7 @@
     background: transparent;
     text-align: left;
     font-size: 15px;
+    font-weight: 600;
     transition: background 0.15s, color 0.15s;
   }
 
@@ -258,7 +259,7 @@
   .category-btn.active {
     color: var(--navy);
     background: #e7f1f3;
-    font-weight: 700;
+    font-weight: 800;
     box-shadow: inset 3px 0 0 var(--teal);
   }
 
@@ -661,6 +662,7 @@
       background: transparent;
       text-align: center;
       font-size: 14.5px;
+      font-weight: 600;
       line-height: 1.25;
     }
 
@@ -1109,7 +1111,7 @@ function renderExample() {
   const body = document.createElement("div");
   body.className = "example-body";
   body.innerHTML = `
-    <p class="example-desc">以一家三口为例，孩子还没成年。夫妻两人里，一位在公司上班、拿 T4 工资单，名下还有两张银行存款利息的 T5；另一位是自雇（还没注册 HST），另外有股票买卖的 T5008。家里为孩子付了托儿费，其中一人还有海外资产需要申报。这一家的费用是这样构成的：</p>
+    <p class="example-desc">以一家三口为例，孩子还没成年。夫妻两人里，一位在公司上班、拿 T4 工资单，名下还有两张银行存款利息的 T5；另一位是自雇（还没注册 HST），另外有股票买卖的 T5008。家里为孩子付了托儿费，其中一人还有海外资产需要申报。这一家的会计服务费是这样构成的：</p>
     <table>
       <tbody>
         <tr><td>T4 雇员工资收入申报</td><td class="price-col subtotal-col">$50.00</td></tr>

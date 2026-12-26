@@ -892,7 +892,7 @@ let searchTerm = "";
 let activeModule = moduleNames[0];
 const activeCategoryByModule = {};
 moduleNames.forEach(moduleName => {
-  activeCategoryByModule[moduleName] = categoryNamesOf(moduleName)[0];
+  activeCategoryByModule[moduleName] = moduleName === "个人" ? "收入" : categoryNamesOf(moduleName)[0];
 });
 let isReceiptMode = false;
 

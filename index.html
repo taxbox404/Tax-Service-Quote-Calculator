@@ -110,7 +110,7 @@
   .app-shell {
     max-width: 1160px;
     margin: 0 auto;
-    padding: 20px 18px 118px;
+    padding: 20px 18px 106px;
   }
 
   .module-bar {
@@ -431,9 +431,9 @@
     gap: 14px;
     align-items: center;
     max-width: 1160px;
-    min-height: 80px;
+    min-height: 68px;
     margin: 0 auto;
-    padding: 12px 18px;
+    padding: 9px 18px;
   }
 
   .summary-main {
@@ -476,7 +476,7 @@
 
   .receipt {
     max-width: 760px;
-    margin: 22px auto 118px;
+    margin: 22px auto 106px;
     border: 1px solid var(--line);
     border-radius: 14px;
     background: #fff;
@@ -603,7 +603,7 @@
     }
 
     .app-shell {
-      padding: 0 0 100px;
+      padding: 0 0 90px;
     }
 
     .module-bar {
@@ -712,8 +712,8 @@
     .summary-inner {
       grid-template-columns: 1fr auto;
       gap: 10px;
-      min-height: 78px;
-      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      min-height: 66px;
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
     }
 
     .summary-main {
@@ -742,7 +742,7 @@
     }
 
     .receipt {
-      margin: 14px 12px 100px;
+      margin: 14px 12px 90px;
     }
 
     .receipt-head {
@@ -1327,7 +1327,7 @@ function renderSummary(app) {
 
   const main = document.createElement("div");
   main.className = "summary-main";
-  main.innerHTML = `<span class="summary-total">总金额 ${money(totals.total)}</span><span class="summary-tax">已含 13% 税，税前 ${money(totals.subtotal)}，税 ${money(totals.tax)}，共 ${totals.count} 项</span>`;
+  main.innerHTML = `<span class="summary-total">总金额 ${money(totals.total)}</span><span class="summary-tax">税前 ${money(totals.subtotal)}，税 ${money(totals.tax)}，共 ${totals.count} 项</span>`;
 
   const clearBtn = document.createElement("button");
   clearBtn.className = "action-btn secondary";

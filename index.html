@@ -817,8 +817,8 @@ const modules = {
       { name: "T1134（海外公司披露）", price: 250 }
     ],
     "税局信件/稽查": [
-      { name: "CRA Review Letter Reply (exclude translation and notify service)", price: 100, unit: "+/year/person" },
-      { name: "CRA Audit Reply", price: 600, unit: "+/year/person" }
+      { name: "CRA Review Letter Reply (exclude translation and notify service)", price: 100, unit: "起" },
+      { name: "CRA Audit Reply", price: 600, unit: "起" }
     ]
   },
   "公司": {
@@ -1248,7 +1248,7 @@ function renderMobile() {
     const btn = document.createElement("button");
     btn.className = "mobile-tab" + (category === activeCategory() ? " active" : "");
     btn.type = "button";
-    btn.textContent = category;
+    btn.innerHTML = category.replace("/", "/<br>");
     btn.onclick = () => {
       activeCategoryByModule[activeModule] = category;
       render();
@@ -1289,7 +1289,7 @@ function renderMobile() {
       const info = document.createElement("div");
       const name = document.createElement("div");
       name.className = "item-name";
-      name.textContent = item.name;
+      name.innerHTML = item.name.replace("（", "<br>（");
 
       const price = document.createElement("div");
       price.className = "item-price";

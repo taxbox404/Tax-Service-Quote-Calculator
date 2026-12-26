@@ -695,7 +695,7 @@
     }
 
     .item-name {
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       font-size: 16.5px;
       font-weight: 600;
       line-height: 1.35;
@@ -778,9 +778,9 @@ const modules = {
       { name: "T4", price: 50 },
       { name: "T5/T3/T5008/T4E/T4OAS/T4P", price: 25 },
       { name: "T4A/T4RSP/T4PS/T5013", price: 50 },
-      { name: "Foreign income", price: 100 },
-      { name: "Foreign Tax Paid", price: 100 },
-      { name: "Foreign Tax Credit", price: 100 }
+      { name: "Foreign income（海外收入）", price: 100 },
+      { name: "Foreign Tax Paid（海外已缴税）", price: 100 },
+      { name: "Foreign Tax Credit（海外税抵扣）", price: 100 }
     ],
     "出租房/卖房": [
       { name: "T776（出租房租金收入申报）", price: 100 },
@@ -962,7 +962,8 @@ function ensureVisibleCategory() {
 
 function mobileItemName(name) {
   const width = [...name].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
-  return width > 11 ? name.replace("（", "<br>（") : name;
+  const broken = width > 11 ? name.replace("（", "<br>（") : name;
+  return broken.replaceAll("/", "/<wbr>");
 }
 
 function renderQtyControl(moduleName, category, item) {

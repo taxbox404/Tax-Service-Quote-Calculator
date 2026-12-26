@@ -536,6 +536,44 @@
     border-bottom: 0;
   }
 
+  .example-body {
+    padding: 16px 20px 18px;
+  }
+
+  .example-desc {
+    margin: 0 0 8px;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  .example-body table td {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .example-body td.price-col {
+    color: #a96f14;
+  }
+
+  .example-subtotal td {
+    border-top: 1px solid var(--line);
+    font-weight: 600;
+  }
+
+  .example-total td {
+    border-bottom: 0;
+    color: var(--navy);
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .example-note {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+
   .empty-state {
     padding: 38px 18px;
     color: var(--muted);
@@ -834,12 +872,13 @@ const modules = {
 */
 
 const moduleNames = Object.keys(modules);
+const EXAMPLE_CATEGORY = "示例";
 let quantities = {};
 let searchTerm = "";
 let activeModule = moduleNames[0];
 const activeCategoryByModule = {};
 moduleNames.forEach(moduleName => {
-  activeCategoryByModule[moduleName] = Object.keys(modules[moduleName])[0];
+  activeCategoryByModule[moduleName] = categoryNamesOf(moduleName)[0];
 });
 let isReceiptMode = false;
 
@@ -848,7 +887,8 @@ function money(value) {
 }
 
 function categoryNamesOf(moduleName) {
-  return Object.keys(modules[moduleName] || {});
+  const names = Object.keys(modules[moduleName] || {});
+  return moduleName === "个人" ? [EXAMPLE_CATEGORY, ...names] : names;
 }
 
 function activeCategory() {
@@ -899,6 +939,7 @@ function getFilteredItems(moduleName, category) {
 }
 
 function ensureVisibleCategory() {
+  if (activeCategory() === EXAMPLE_CATEGORY && !searchTerm.trim()) return;
   if (getFilteredItems(activeModule, activeCategory()).length > 0) return;
   const next = categoryNamesOf(activeModule).find(category => getFilteredItems(activeModule, category).length > 0);
   if (next) activeCategoryByModule[activeModule] = next;
@@ -1046,6 +1087,36 @@ function renderTopBar() {
   return topBar;
 }
 
+function renderExample() {
+  const section = document.createElement("section");
+  section.className = "category-section";
+
+  const title = document.createElement("div");
+  title.className = "category-title";
+  title.innerHTML = `<span>示例</span><span>一家三口</span>`;
+  section.appendChild(title);
+
+  const body = document.createElement("div");
+  body.className = "example-body";
+  body.innerHTML = `
+    <p class="example-desc">夫妻一方 T4 收入、一方自雇，有投资收益和托儿费（Childcare），其中一方有海外资产，孩子未成年，费用这样算：</p>
+    <table>
+      <tbody>
+        <tr><td>T4 收入申报</td><td class="price-col subtotal-col">$50.00</td></tr>
+        <tr><td>自雇收入申报（T2125）</td><td class="price-col subtotal-col">$150.00</td></tr>
+        <tr><td>投资收益单据（T5/T3/T5008 等）</td><td class="price-col subtotal-col">$25.00</td></tr>
+        <tr><td>Childcare 托儿费抵扣</td><td class="price-col subtotal-col">$25.00</td></tr>
+        <tr><td>海外资产申报 T1135（超过10万加币）</td><td class="price-col subtotal-col">$100.00</td></tr>
+        <tr class="example-subtotal"><td>税前小计</td><td class="subtotal-col">$350.00</td></tr>
+        <tr><td>HST 13%</td><td class="subtotal-col">$45.50</td></tr>
+        <tr class="example-total"><td>合计</td><td class="subtotal-col">$395.50</td></tr>
+      </tbody>
+    </table>
+    <p class="example-note">小孩未成年不单独收费，儿童福利金随父母报税自动核算。实际费用按各人单据和项目增减。</p>`;
+  section.appendChild(body);
+  return section;
+}
+
 function renderDesktop() {
   const grid = document.createElement("div");
   grid.className = "content-grid";
@@ -1068,7 +1139,13 @@ function renderDesktop() {
   list.className = "desktop-list";
 
   let hasItems = false;
-  const desktopCategories = searchTerm.trim() ? categoryNamesOf(activeModule) : [activeCategory()];
+  if (activeCategory() === EXAMPLE_CATEGORY && !searchTerm.trim()) {
+    list.appendChild(renderExample());
+    grid.appendChild(nav);
+    grid.appendChild(list);
+    return grid;
+  }
+  const desktopCategories = searchTerm.trim() ? Object.keys(modules[activeModule]) : [activeCategory()];
   desktopCategories.forEach(category => {
     const items = getFilteredItems(activeModule, category);
     if (items.length === 0) return;
@@ -1166,6 +1243,12 @@ function renderMobile() {
 
   const itemsWrap = document.createElement("div");
   itemsWrap.className = "mobile-items";
+  if (activeCategory() === EXAMPLE_CATEGORY && !searchTerm.trim()) {
+    itemsWrap.appendChild(renderExample());
+    layout.appendChild(tabs);
+    layout.appendChild(itemsWrap);
+    return layout;
+  }
   const items = getFilteredItems(activeModule, activeCategory());
 
   if (items.length === 0) {

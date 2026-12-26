@@ -4,9 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Galasea 价目表</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
     --navy: #103849;
@@ -31,7 +28,7 @@
     min-height: 100vh;
     background: var(--paper);
     color: var(--ink);
-    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -787,9 +784,9 @@ const modules = {
     ],
     "出租房/卖房": [
       { name: "T776（出租房租金收入申报）", price: 100 },
-      { name: "S3P & T2091（自住房）", price: 100 },
-      { name: "S3（出租房）", price: 100 },
-      { name: "S3 & S3P/T2091（有出租有自住）", price: 200 }
+      { name: "S3P & T2091（卖自住房）", price: 100 },
+      { name: "S3（卖投资房）", price: 100 },
+      { name: "S3 & S3P/T2091（卖自住+出租）", price: 200 }
     ],
     "自雇": [
       { name: "T2125", price: 150 },

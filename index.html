@@ -979,8 +979,11 @@ function ensureVisibleCategory() {
 
 function mobileItemName(name) {
   const width = [...name].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
-  const broken = width > 11 ? name.replace("（", '<br><span class="bracket-line">（') + "</span>" : name;
-  return broken.replaceAll("/", "/<wbr>");
+  let broken = name.replaceAll("/", "/<wbr>");
+  if (width > 11 && name.includes("（")) {
+    broken = broken.replace("（", '<br><span class="bracket-line">（') + "</span>";
+  }
+  return broken;
 }
 
 function renderQtyControl(moduleName, category, item) {
